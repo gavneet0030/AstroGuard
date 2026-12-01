@@ -282,3 +282,22 @@ class AuditEvent(Base):
         nullable=False,
         default=utc_now,
     )
+class SatelliteAnomalyEventRecord(Base):
+    """Persisted satellite anomaly assessment and supporting evidence."""
+    __tablename__ = "satellite_anomaly_events"
+    __table_args__ = (
+        Index("ix_satellite_anomaly_norad_observed", "norad_id", "observed_at"),
+    )
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    channel: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    norad_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    event_type: Mapped[str] = mapped_column(String(100), nullable=False)
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    severity: Mapped[int] = mapped_column(Integer, nullable=False)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    telemetry: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    model_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    prediction: Mapped[int] = mapped_column(Integer, nullable=False)
+    anomaly_score: Mapped[float] = mapped_column(Float, nullable=False)
+    correlation: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)

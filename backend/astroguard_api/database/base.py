@@ -11,7 +11,7 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 
-EXPECTED_ALEMBIC_REVISION = "631d80c15b6b"
+EXPECTED_ALEMBIC_REVISION = "8a6f2c91d4e7"
 
 EXPECTED_TABLES = {
     "audit_events",
@@ -19,6 +19,7 @@ EXPECTED_TABLES = {
     "inference_events",
     "model_artifacts",
     "telemetry_records",
+    "satellite_anomaly_events",
 }
 
 

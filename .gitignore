@@ -150,3 +150,14 @@ artifacts/*
 # Generated Python package metadata
 *.egg-info/
 *.egg-info
+*.pyc
+backups/
+audit-reports/
+frontend/tsconfig.tsbuildinfo
+*.backup
+*.fixbackup*
+*.fix_backup*
+*.sqlite-close-fix-*
+*.phase8-*-backup-*
+*.phase8-typed-backup-*
+*.phase8-type-repair-*

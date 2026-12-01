@@ -67,7 +67,8 @@ test("mission command has accessible tabs", () => {
 test("mission status does not claim live telemetry", () => {
   const source = read("components/dashboard/mission-status.tsx");
   assert.match(source, /NOT CONNECTED/);
-  assert.match(source, /VERIFY/);
+  assert.match(source, /useSystemHealth/);
+  assert.match(source, /LIVE CHECK/);
 });
 
 test("mission events clearly mark pending integrations", () => {

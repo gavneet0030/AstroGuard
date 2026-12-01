@@ -8,7 +8,7 @@ from sqlalchemy import create_engine, inspect, text
 
 TABLES = {
     "audit_events", "experiment_runs", "inference_events",
-    "model_artifacts", "telemetry_records",
+    "model_artifacts", "telemetry_records", "satellite_anomaly_events",
 }
 
 
@@ -38,7 +38,7 @@ def test_migration_upgrade_downgrade_upgrade(tmp_path, monkeypatch):
             revision = conn.execute(text(
                 "SELECT version_num FROM alembic_version"
             )).scalar_one()
-        assert revision == "631d80c15b6b"
+        assert revision == "8a6f2c91d4e7"
     finally:
         engine.dispose()
 

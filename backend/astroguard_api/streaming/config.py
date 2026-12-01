@@ -11,10 +11,17 @@ class StreamingConfig:
     queue_capacity: int = 256
     publish_timeout_seconds: float = 5.0
     consumer_batch_size: int = 16
+    sqlite_database_path: str = ".astroguard/streaming/astroguard-streaming.sqlite3"
 
     def __post_init__(self):
-        if self.transport not in {"memory", "kafka"}:
+        if self.transport not in {"memory", "sqlite", "kafka"}:
             raise ValueError("transport must be memory or kafka")
+
+        if (
+            not isinstance(self.sqlite_database_path, str)
+            or not self.sqlite_database_path.strip()
+        ):
+            raise ValueError("sqlite_database_path must be a non-empty path")
 
         if self.queue_capacity < 1 or self.queue_capacity > 100000:
             raise ValueError("queue_capacity must be between 1 and 100000")
@@ -54,4 +61,8 @@ class StreamingConfig:
             consumer_batch_size=int(
                 os.getenv("ASTROGUARD_STREAMING_BATCH_SIZE", "16")
             ),
+            sqlite_database_path=os.getenv(
+                "ASTROGUARD_STREAMING_SQLITE_PATH",
+                ".astroguard/streaming/astroguard-streaming.sqlite3",
+            ).strip(),
         )

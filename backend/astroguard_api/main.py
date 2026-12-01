@@ -1,4 +1,4 @@
-"""
+﻿"""
 AstroGuard FastAPI application.
 
 Research prototype only.
@@ -23,6 +23,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from astroguard_api.settings import settings
+from astroguard_api.streaming.config import StreamingConfig
+from astroguard_api.streaming.runtime import (
+    shutdown_streaming_runtime,
+    startup_streaming_runtime,
+)
 
 
 logger = logging.getLogger("astroguard.application")
@@ -59,15 +64,16 @@ async def lifespan(
     """
     _log_startup_configuration()
 
-    logger.info(
-        "AstroGuard API startup completed."
-    )
+    streaming_config = StreamingConfig.from_environment()
+    await startup_streaming_runtime(application, streaming_config)
 
-    yield
+    logger.info("AstroGuard API startup completed.")
 
-    logger.info(
-        "AstroGuard API shutdown completed."
-    )
+    try:
+        yield
+    finally:
+        await shutdown_streaming_runtime(application)
+        logger.info("AstroGuard API shutdown completed.")
 
 
 app = FastAPI(
@@ -199,3 +205,11 @@ app.include_router(
 # astroguard_phase4_database_router
 from astroguard_api.database.router import router as astroguard_database_router
 app.include_router(astroguard_database_router, prefix="/api/v1")
+
+# AstroGuard Phase 8 - Space Intelligence API
+from .space_intelligence.router import router as phase8_space_router
+app.include_router(phase8_space_router)
+
+# Phase 8.7-8.10: explicit app-level route registration
+from astroguard_api.space_intelligence.phase8_7_10 import router as phase8_7_10_router
+app.include_router(phase8_7_10_router, prefix="/api/v1/space")

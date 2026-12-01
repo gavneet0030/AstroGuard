@@ -1,6 +1,9 @@
+// Candidate events are demonstration records, not persisted live anomaly events.
+// Sample telemetry values are illustrative and are not live spacecraft telemetry.
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { TelemetryWorkspace, AnomalyWorkspace, InvestigationWorkspace, ModelWorkspace } from "@/components/astroguard/phase7-workspaces";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -533,7 +536,7 @@ function MetricCards() {
           <div className="ag-metric-bottom">
             <div>
               <strong>{metric.value}</strong>
-              <span className="ag-metric-change">▲ {metric.change} <small>(24h)</small></span>
+              <span className="ag-metric-change">Ã¢â€“Â² {metric.change} <small>(24h)</small></span>
             </div>
             <Sparkline points={metric.points} tone={metric.tone} />
           </div>
@@ -655,7 +658,7 @@ function AnomalyIntelligence() {
           </svg>
         </div>
       </div>
-      <p className="ag-chart-disclaimer">Illustrative demonstration values — not a live risk calculation.</p>
+      <p className="ag-chart-disclaimer">Illustrative demonstration values Ã¢â‚¬â€ not a live risk calculation.</p>
     </section>
   );
 }
@@ -714,6 +717,8 @@ function Overview() {
   );
 }
 
+
+
 function SectionHeader({
   eyebrow,
   title,
@@ -737,208 +742,18 @@ function SectionHeader({
   );
 }
 
-function DataTable({
-  headers,
-  rows
-}: {
-  headers: string[];
-  rows: string[][];
-}) {
-  return (
-    <div className="ag-table-wrap">
-      <table className="ag-table">
-        <thead>
-          <tr>{headers.map((header) => <th key={header}>{header}</th>)}</tr>
-        </thead>
-        <tbody>
-          {rows.map((row, index) => (
-            <tr key={`${row[0]}-${index}`}>
-              {row.map((cell, cellIndex) => (
-                <td key={`${cell}-${cellIndex}`}>
-                  {cellIndex === row.length - 1 && ["NOMINAL","PENDING","HIGH","MEDIUM","LOW","READY"].includes(cell)
-                    ? <span className={`ag-table-status ${cell.toLowerCase()}`}>{cell}</span>
-                    : cell}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
 function TelemetryPage() {
-  const [channel, setChannel] = useState("All Channels");
-
-  const rows = [
-    ["TM-001", "Orbital velocity", "7.66 km/s", "Nominal"],
-    ["TM-002", "Altitude", "408.2 km", "Nominal"],
-    ["TM-003", "Temperature", "21.4 °C", "Nominal"],
-    ["TM-004", "Signal strength", "-72 dBm", "Pending"],
-    ["TM-005", "Power subsystem", "86.2%", "Nominal"],
-    ["TM-006", "Attitude deviation", "0.04°", "Nominal"]
-  ];
-
-  return (
-    <div className="ag-workspace">
-      <SectionHeader
-        eyebrow="TELEMETRY / OBSERVATION"
-        title="Telemetry channels"
-        description="Explore structured telemetry records and channel-level measurements."
-        action="EXPORT VIEW"
-      />
-
-      <div className="ag-workspace-cards">
-        <div className="ag-workspace-card"><span>REGISTERED CHANNELS</span><strong>256</strong><small>Demonstration value</small></div>
-        <div className="ag-workspace-card"><span>ACTIVE STREAMS</span><strong>0</strong><small>No live provider connected</small></div>
-        <div className="ag-workspace-card"><span>DATA QUALITY</span><strong>—</strong><small>Awaiting provider validation</small></div>
-      </div>
-
-      <section className="ag-panel ag-workspace-panel">
-        <div className="ag-panel-heading">
-          <div className="ag-panel-title"><Icon name="radio" /><h2>CHANNEL REGISTRY</h2></div>
-          <select className="ag-select" value={channel} onChange={(event) => setChannel(event.target.value)}>
-            <option>All Channels</option>
-            <option>Orbital</option>
-            <option>Power</option>
-          </select>
-        </div>
-        <DataTable headers={["CHANNEL ID","MEASUREMENT","SAMPLE VALUE","STATUS"]} rows={rows} />
-        <div className="ag-data-notice"><Icon name="shield" size={15} /> Sample telemetry values are illustrative and are not live spacecraft measurements.</div>
-      </section>
-    </div>
-  );
+  return <TelemetryWorkspace />;
 }
-
 function AnomaliesPage() {
-  const [severity, setSeverity] = useState("All severity");
-  const rows = [
-    ["AN-2026-001", "Orbital deviation candidate", "High", "23:27:31", "Pending"],
-    ["AN-2026-002", "Signal fluctuation candidate", "Medium", "22:14:09", "Pending"],
-    ["AN-2026-003", "Thermal variance candidate", "Low", "20:05:42", "Pending"]
-  ];
-
-  const filtered = rows.filter((row) => severity === "All severity" || row[2] === severity);
-
-  return (
-    <div className="ag-workspace">
-      <SectionHeader
-        eyebrow="ANOMALY INTELLIGENCE"
-        title="Anomaly queue"
-        description="Review candidate events, severity and investigation status."
-      />
-
-      <div className="ag-workspace-cards">
-        <div className="ag-workspace-card"><span>OPEN CANDIDATES</span><strong>03</strong><small>Demonstration records</small></div>
-        <div className="ag-workspace-card"><span>CRITICAL</span><strong>00</strong><small>No critical demo records</small></div>
-        <div className="ag-workspace-card"><span>AWAITING REVIEW</span><strong>03</strong><small>Requires analyst verification</small></div>
-      </div>
-
-      <section className="ag-panel ag-workspace-panel">
-        <div className="ag-panel-heading">
-          <div className="ag-panel-title"><Icon name="alert" /><h2>ANOMALY CANDIDATES</h2></div>
-          <select className="ag-select" value={severity} onChange={(event) => setSeverity(event.target.value)}>
-            <option>All severity</option>
-            <option>High</option>
-            <option>Medium</option>
-            <option>Low</option>
-          </select>
-        </div>
-        <DataTable headers={["EVENT ID","OBSERVATION","SEVERITY","DETECTED","STATUS"]} rows={filtered} />
-        <div className="ag-data-notice"><Icon name="shield" size={15} /> Candidate events are demonstration records, not confirmed real-world anomalies.</div>
-      </section>
-    </div>
-  );
+  return <AnomalyWorkspace />;
 }
-
 function InvestigationsPage() {
-  const [selected, setSelected] = useState("INV-001");
-
-  const cases = [
-    { id: "INV-001", title: "Orbital deviation review", status: "OPEN", description: "Review a demonstration orbital deviation candidate and its supporting evidence." },
-    { id: "INV-002", title: "Signal variance assessment", status: "OPEN", description: "Review a demonstration signal fluctuation candidate." },
-    { id: "INV-003", title: "Thermal variance review", status: "DRAFT", description: "Review a demonstration thermal variance candidate." }
-  ];
-
-  const active = cases.find((item) => item.id === selected) ?? cases[0];
-
-  return (
-    <div className="ag-workspace">
-      <SectionHeader
-        eyebrow="MISSION INVESTIGATIONS"
-        title="Investigation workspace"
-        description="Organize evidence and document the review of candidate events."
-      />
-
-      <div className="ag-investigation-layout">
-        <section className="ag-panel ag-case-list">
-          <div className="ag-panel-heading"><h2>INVESTIGATION CASES</h2><span className="ag-demo-tag">03 DEMO</span></div>
-          {cases.map((item) => (
-            <button
-              key={item.id}
-              className={`ag-case-item ${selected === item.id ? "active" : ""}`}
-              onClick={() => setSelected(item.id)}
-            >
-              <span>{item.id}</span>
-              <strong>{item.title}</strong>
-              <small>{item.status}</small>
-            </button>
-          ))}
-        </section>
-
-        <section className="ag-panel ag-case-detail">
-          <span className="ag-eyebrow">CASE DETAILS / {active.id}</span>
-          <h2>{active.title}</h2>
-          <p>{active.description}</p>
-          <div className="ag-case-metadata">
-            <div><span>CASE STATUS</span><strong>{active.status}</strong></div>
-            <div><span>DATA SOURCE</span><strong>DEMO RECORD</strong></div>
-            <div><span>EVIDENCE</span><strong>NOT VERIFIED</strong></div>
-          </div>
-          <div className="ag-case-callout">
-            <Icon name="shield" />
-            <div><strong>Evidence verification required</strong><p>Do not treat this demonstration case as a verified operational incident.</p></div>
-          </div>
-          <button className="ag-primary-button" onClick={() => alert("Investigation editing will be enabled when the backend workflow is configured.")}>
-            OPEN INVESTIGATION <Icon name="arrow" size={16} />
-          </button>
-        </section>
-      </div>
-    </div>
-  );
+  return <InvestigationWorkspace />;
 }
-
 function ModelsPage() {
-  const models = [
-    ["ASTRO-ANOMALY-01", "Anomaly candidate classifier", "v0.3.2", "Ready"],
-    ["ORBIT-RISK-02", "Orbital risk research model", "v0.1.0", "Pending"],
-    ["SIGNAL-INTEL-03", "Signal pattern research model", "v0.2.1", "Pending"]
-  ];
-
-  return (
-    <div className="ag-workspace">
-      <SectionHeader
-        eyebrow="AI MODEL OBSERVATORY"
-        title="Model registry"
-        description="Review model metadata, versions and evaluation readiness."
-      />
-
-      <div className="ag-workspace-cards">
-        <div className="ag-workspace-card"><span>REGISTERED MODELS</span><strong>03</strong><small>Illustrative registry</small></div>
-        <div className="ag-workspace-card"><span>PRODUCTION DEPLOYMENTS</span><strong>0</strong><small>No production inference configured</small></div>
-        <div className="ag-workspace-card"><span>MODEL EVALUATION</span><strong>—</strong><small>Awaiting evaluation datasets</small></div>
-      </div>
-
-      <section className="ag-panel ag-workspace-panel">
-        <div className="ag-panel-heading"><div className="ag-panel-title"><Icon name="cpu" /><h2>MODEL REGISTRY</h2></div><span className="ag-demo-tag">DEMO METADATA</span></div>
-        <DataTable headers={["MODEL ID","DESCRIPTION","VERSION","STATUS"]} rows={models} />
-        <div className="ag-data-notice"><Icon name="shield" size={15} /> Registry entries do not imply a deployed or validated production model.</div>
-      </section>
-    </div>
-  );
+  return <ModelWorkspace />;
 }
-
 function SettingsPage() {
   const [compact, setCompact] = useState(false);
   const [motion, setMotion] = useState(true);
@@ -1042,7 +857,7 @@ export default function MissionControl({ section }: { section: Section }) {
 
           <footer className="ag-page-footer">
             <span>ASTROGUARD / SPACE SYSTEMS INTELLIGENCE</span>
-            <span>INDEPENDENT PROJECT · INTERFACE / DEMO</span>
+            <span>INDEPENDENT PROJECT Ã‚Â· INTERFACE / DEMO</span>
           </footer>
         </main>
       </div>

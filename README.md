@@ -17,6 +17,10 @@ It is not a NASA operational system and must not be used for flight-safety decis
 - SQLAlchemy and Alembic database foundation.
 - Versioned streaming event contracts, topic management, producer and consumer abstractions.
 - Native C++20 telemetry-processing core and unit tests.
+- Satellite tracking, orbital pass prediction, ground-station and space-weather
+  integrations where provider configuration and network availability permit.
+- Next.js mission-control interface with honest unavailable and demonstration states.
+- Verified backend health, readiness and database-health checks in the frontend.
 
 These capabilities represent a research and engineering prototype. Their presence does not establish production readiness, operational reliability, or validated spacecraft anomaly-detection performance.
 
@@ -33,7 +37,9 @@ These capabilities represent a research and engineering prototype. Their presenc
 | Native processing | C++20, CMake |
 | Testing | pytest, httpx, CTest |
 
-PostgreSQL, distributed streaming infrastructure, frontend application development, and cloud deployment are future integration areas rather than capabilities verified by this repository snapshot.
+PostgreSQL, distributed streaming infrastructure and cloud deployment require
+environment configuration and operational validation. They are not implicit
+guarantees of this repository snapshot.
 
 ## Repository structure
 
@@ -106,6 +112,27 @@ $env:PYTHONPATH = "backend"
 .\.venv\Scripts\python.exe -m uvicorn astroguard_api.main:app --app-dir backend --reload
 ```
 
+## Frontend setup
+
+```powershell
+Copy-Item frontend\.env.example frontend\.env.local
+cd frontend
+npm install
+npm run typecheck
+npm test
+npm run lint
+npm run build
+npm run dev
+```
+
+Open `http://localhost:3000`. Set
+`NEXT_PUBLIC_ASTROGUARD_API_BASE_URL` to the FastAPI origin when it differs from
+`http://127.0.0.1:8000`. `NEXT_PUBLIC_API_BASE_URL` remains accepted for
+compatibility.
+
+Do not place credentials in `NEXT_PUBLIC_*` variables. Those values are shipped
+to browsers and must contain public configuration only.
+
 ## Native C++ build and tests
 
 ```powershell
@@ -125,6 +152,17 @@ The in-memory broker is not Kafka or Redpanda. It does not provide persistent st
 A successful producer publish result means the configured broker's publish operation returned successfully. It does not establish external broker persistence or replication.
 
 Consumer acknowledgement is currently an in-memory operation. Failed handlers are not acknowledged, but this does not establish durable redelivery or retry guarantees. Retry and dead-letter lifecycle improvements remain separate engineering work.
+
+## CI and release validation
+
+GitHub Actions runs backend compilation and pytest, followed by frontend
+typecheck, Node tests, ESLint and production build. CI is only a validation
+baseline; browser and external-provider acceptance must be performed against a
+running environment.
+
+Before publishing, review staged and unstaged changes, scan for secrets, rerun
+the full backend and frontend suites, and verify migrations and health endpoints.
+Never force-push or discard local changes.
 
 ## Engineering policies
 
