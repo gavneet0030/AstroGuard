@@ -1,5 +1,8 @@
 name: CI
 
+permissions:
+  contents: read
+
 on:
   push:
   pull_request:
@@ -44,3 +47,29 @@ jobs:
         run: npm run lint
       - name: Build
         run: npm run build
+
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure C++20 build
+        run: cmake -S native -B build/native -DCMAKE_BUILD_TYPE=Release
+      - name: Build C++20 native component
+        run: cmake --build build/native --parallel 2
+      - name: Run CTest
+        run: ctest --test-dir build/native --output-on-failure
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install audit tooling
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pip-audit
+          python -m pip install -e ".[dev,database,ml]"
+      - name: Audit Python dependencies
+        run: python -m pip_audit

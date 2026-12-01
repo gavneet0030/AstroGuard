@@ -211,9 +211,10 @@ Open `http://127.0.0.1:3000`.
 
 ## Docker startup
 
-Docker support was not found in this repository snapshot. A Dockerfile and
-Compose configuration are not implied. Provisioning a production database,
-secrets and reverse proxy remains separate work.
+Docker/Compose manifests are included for local container validation. They use
+SQLite for the backend and do not provide production PostgreSQL, TLS,
+authentication, secret management or external-provider credentials. Provision
+those services separately before deployment.
 
 ## API usage
 
@@ -275,6 +276,13 @@ npm run typecheck
 npm test
 npm run lint
 npm run build
+```
+
+Browser acceptance (with backend and frontend running):
+
+```powershell
+cd frontend
+npm run test:browser
 ```
 
 ## Actual test results

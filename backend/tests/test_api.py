@@ -17,6 +17,15 @@ def test_health():
     assert response.json()["status"] == "ok"
 
 
+def test_security_headers():
+    response = client.get("/health")
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["x-frame-options"] == "DENY"
+    assert response.headers["referrer-policy"] == "strict-origin-when-cross-origin"
+    assert response.headers["permissions-policy"] == "camera=(), microphone=(), geolocation=()"
+    assert response.headers["content-security-policy"] == "default-src 'none'; frame-ancestors 'none'"
+
+
 def test_readiness():
     response = client.get("/ready")
     assert response.status_code == 200

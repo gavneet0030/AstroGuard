@@ -35,6 +35,15 @@ dependency-chain advisories: one critical and two high. The dependency is being
 upgraded to the patched 15.5.29 line with a PostCSS 8.5.34 override.
 The final production audit reports zero vulnerabilities.
 
+### Fresh verification
+
+- Backend `pip-audit`: no known third-party vulnerabilities; the local editable
+  AstroGuard package has no published package record and is reported as
+  "Dependency not found on PyPI."
+- Frontend production `npm audit --omit=dev --audit-level=high`: zero findings.
+- API security-header regression test: 5 API tests passed.
+- CMake rejects GCC 6.3 and requires GCC 10+, Clang 12+, or supported MSVC.
+
 ### Remaining risks
 
 - Authentication and authorization are not production implementations.

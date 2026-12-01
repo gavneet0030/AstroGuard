@@ -12,9 +12,29 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 10)
+    message(FATAL_ERROR
+        "AstroGuard requires GCC 10 or newer for C++20 support; "
+        "found GCC ${CMAKE_CXX_COMPILER_VERSION}.")
+endif()
+
+if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 12)
+    message(FATAL_ERROR
+        "AstroGuard requires Clang 12 or newer for C++20 support; "
+        "found Clang ${CMAKE_CXX_COMPILER_VERSION}.")
+endif()
+
+if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 19.29)
+    message(FATAL_ERROR
+        "AstroGuard requires Visual Studio 2019 16.11/MSVC 19.29 or newer "
+        "for C++20 support; found MSVC ${CMAKE_CXX_COMPILER_VERSION}.")
+endif()
+
 add_library(astroguard_core STATIC
     src/telemetry.cpp
 )
+
+target_compile_features(astroguard_core PUBLIC cxx_std_20)
 
 target_include_directories(astroguard_core
     PUBLIC
