@@ -101,7 +101,14 @@ def _cached_fetch(product: str) -> tuple[Any, bool]:
         if cached and now - cached[0] < CACHE_TTL_SECONDS:
             return cached[1], True
 
-    payload = _fetch_json(PRODUCT_URLS[product])
+    try:
+        payload = _fetch_json(PRODUCT_URLS[product])
+    except SpaceWeatherProviderError:
+        with _cache_lock:
+            stale = _cache.get(product)
+        if stale:
+            return stale[1], True
+        raise
 
     with _cache_lock:
         if len(_cache) >= CACHE_MAX_ENTRIES and product not in _cache:
@@ -173,6 +180,29 @@ def _table_to_records(payload: Any) -> list[dict[str, Any]]:
     return records
 
 
+def _object_feed_to_records(payload: Any) -> list[dict[str, Any]]:
+    if not isinstance(payload, list):
+        return []
+
+    records: list[dict[str, Any]] = []
+
+    for item in payload:
+        if not isinstance(item, dict):
+            continue
+        if not any(value is not None and value != "" for value in item.values()):
+            continue
+        records.append(dict(item))
+
+    return records
+
+
+def _normalise_feed(payload: Any) -> list[dict[str, Any]]:
+    table_records = _table_to_records(payload)
+    if table_records:
+        return table_records
+    return _object_feed_to_records(payload)
+
+
 def _normalise_alerts(payload: Any) -> list[dict[str, Any]]:
     if not isinstance(payload, list):
         return []
@@ -219,7 +249,7 @@ def _feed_response(
     if product == "alerts":
         records = _normalise_alerts(payload)
     else:
-        records = _table_to_records(payload)
+        records = _normalise_feed(payload)
 
     records = records[-_bounded_limit(limit):]
 

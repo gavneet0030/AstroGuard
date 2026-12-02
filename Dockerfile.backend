@@ -6,16 +6,23 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 
-COPY pyproject.toml README.md ./
+RUN groupadd --gid 10001 astroguard \
+    && useradd --uid 10001 --gid 10001 --create-home --shell /bin/bash astroguard
+
+COPY pyproject.toml README.md alembic.ini ./
 COPY backend ./backend
 
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir -e ".[database,ml]" \
-    && pip install --no-cache-dir -r backend/requirements-phase8.txt
+    && pip install --no-cache-dir -r backend/requirements-phase8.txt \
+    && mkdir -p /app/artifacts/database /app/.astroguard/streaming /app/data \
+    && chown -R astroguard:astroguard /app
+
+USER astroguard
 
 EXPOSE 8000
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
+    CMD ["python", "-c", "import urllib.request,sys; r=urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=3); sys.exit(0 if r.status==200 else 1)"]
 
 CMD ["python", "-m", "uvicorn", "astroguard_api.main:app", "--app-dir", "backend", "--host", "0.0.0.0", "--port", "8000"]

@@ -32,14 +32,26 @@ async function verifyRoute(browser, route, viewport) {
 (async () => {
   const browser = await chromium.launch({ headless: true });
   try {
-    for (const route of ["/", "/space", "/space/orbit", "/space/weather"]) {
+    const routes = [
+      "/",
+      "/telemetry",
+      "/anomalies",
+      "/investigations",
+      "/models",
+      "/login",
+      "/settings",
+      "/space",
+      "/space/orbit",
+      "/space/weather",
+    ];
+    for (const route of routes) {
       await verifyRoute(browser, route, { width: 1440, height: 900 });
       await verifyRoute(browser, route, { width: 390, height: 844 });
     }
   } finally {
     await browser.close();
   }
-  console.log("Browser acceptance passed: 8 desktop/mobile route checks.");
+  console.log("Browser acceptance passed: 20 desktop/mobile route checks.");
 })().catch((error) => {
   console.error(error);
   process.exit(1);

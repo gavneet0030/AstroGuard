@@ -12,6 +12,7 @@ COPY frontend .
 RUN npm run build
 
 FROM node:20-alpine AS runtime
+RUN addgroup -g 10001 -S astroguard && adduser -u 10001 -S -G astroguard astroguard
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     HOSTNAME=0.0.0.0 \
@@ -20,5 +21,7 @@ WORKDIR /app
 COPY --from=build /app/public ./public
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
+RUN chown -R astroguard:astroguard /app
+USER astroguard
 EXPOSE 3000
 CMD ["node", "server.js"]

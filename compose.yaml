@@ -1,5 +1,21 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: astroguard
+      POSTGRES_USER: astroguard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD for local Compose}
+    volumes:
+      - astroguard_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U astroguard -d astroguard"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
   backend:
+    image: astroguard-backend:verified
     build:
       context: .
       dockerfile: Dockerfile.backend
@@ -8,6 +24,14 @@ services:
     environment:
       APP_ENV: development
       CORS_ALLOWED_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      DATABASE_URL: postgresql+psycopg://astroguard:${POSTGRES_PASSWORD}@postgres:5432/astroguard
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command:
+      - sh
+      - -c
+      - python -m alembic upgrade head && exec python -m uvicorn astroguard_api.main:app --app-dir backend --host 0.0.0.0 --port 8000
     restart: unless-stopped
 
   frontend:
@@ -24,3 +48,6 @@ services:
       backend:
         condition: service_healthy
     restart: unless-stopped
+
+volumes:
+  astroguard_postgres:

@@ -47,6 +47,9 @@ The final production audit reports zero vulnerabilities.
 ### Remaining risks
 
 - Authentication and authorization are not production implementations.
+- No password, role, permission or token implementation is present. Login is a
+  demonstration UI only; protected-route and protected-API guarantees are not
+  available.
 - CORS is origin allow-listed, but production origin configuration must be
   explicit.
 - `/ready` and `/health` are public operational metadata endpoints.

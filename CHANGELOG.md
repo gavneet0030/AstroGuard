@@ -11,3 +11,6 @@
 - Added Dockerfiles, Compose configuration and operations/deployment guides.
 - Added native C++20 compiler guardrails and CI native build coverage.
 - Revalidated 502 backend tests and 198 frontend tests.
+- Revalidated 503 backend tests and 198 frontend tests.
+- Verified Docker backend/frontend builds, PostgreSQL migration startup and container health.
+- Verified CelesTrak and NOAA public feeds; expanded Playwright to 20 desktop/mobile route checks.

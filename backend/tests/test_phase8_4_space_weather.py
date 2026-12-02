@@ -41,6 +41,21 @@ def test_table_to_records_rejects_invalid_payloads():
     assert space_weather._table_to_records(["bad", ["x"]]) == []
 
 
+def test_object_feed_supports_live_noaa_kp_shape():
+    payload = [
+        {"time_tag": "2026-11-24T00:00:00", "Kp": 1.0, "station_count": 8},
+        {"time_tag": "2026-11-24T03:00:00", "Kp": 0.33, "station_count": 8},
+        "invalid",
+    ]
+
+    records = space_weather._normalise_feed(payload)
+
+    assert records == [
+        {"time_tag": "2026-11-24T00:00:00", "Kp": 1.0, "station_count": 8},
+        {"time_tag": "2026-11-24T03:00:00", "Kp": 0.33, "station_count": 8},
+    ]
+
+
 def test_normalise_alerts_filters_non_dictionary_items():
     payload = [
         {

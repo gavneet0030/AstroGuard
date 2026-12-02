@@ -14,10 +14,22 @@ def _fetch_text(url: str) -> str:
     request = urllib.request.Request(
         url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"}
     )
-    with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT) as response:
-        if response.status != 200:
-            raise RuntimeError(f"External provider returned HTTP {response.status}")
-        return response.read().decode("utf-8", errors="replace")
+    last_error: Exception | None = None
+    for attempt in range(2):
+        try:
+            with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT) as response:
+                if response.status != 200:
+                    raise RuntimeError(
+                        f"External provider returned HTTP {response.status}"
+                    )
+                return response.read().decode("utf-8", errors="replace")
+        except Exception as exc:
+            last_error = exc
+            if attempt == 0:
+                time.sleep(0.25)
+    if last_error is not None:
+        raise RuntimeError(f"External provider request failed: {last_error}") from last_error
+    raise RuntimeError("External provider request failed")
 
 def parse_tle_catalog(text: str) -> list[dict]:
     lines = [line.strip() for line in text.splitlines() if line.strip()]
@@ -76,15 +88,22 @@ def get_satellite(norad_id: int) -> dict:
 
 def get_space_weather() -> dict:
     raw = json.loads(_fetch_text(NOAA_KP_URL))
-    if not isinstance(raw, list) or len(raw) < 2:
+    if not isinstance(raw, list) or not raw:
         raise RuntimeError("Unexpected NOAA Kp response")
-    headers = raw[0]
     values = []
-    for row in raw[1:]:
-        if not isinstance(row, list):
-            continue
-        item = dict(zip(headers, row))
-        values.append(item)
+
+    if isinstance(raw[0], dict):
+        values = [item for item in raw if isinstance(item, dict)]
+    else:
+        if len(raw) < 2:
+            raise RuntimeError("Unexpected NOAA Kp response")
+        headers = raw[0]
+        if not isinstance(headers, list):
+            raise RuntimeError("Unexpected NOAA Kp header format")
+        for row in raw[1:]:
+            if not isinstance(row, list) or len(row) != len(headers):
+                continue
+            values.append(dict(zip(headers, row)))
     return {
         "source": "NOAA SWPC",
         "fetched_at": time.time(),

@@ -23,6 +23,10 @@ Report date: 2026-12-01
 | Frontend Node tests | 198 passed |
 | Frontend ESLint | Passed |
 | Frontend production build | Passed, 14 routes generated |
+| Playwright acceptance | 20 desktop/mobile route checks passed |
+| Docker backend image | Built and running as UID/GID 10001 |
+| Docker frontend image | Built and running as UID/GID 10001 |
+| Docker Compose PostgreSQL | PostgreSQL 16 healthy with Alembic migration startup |
 | Alembic head | `8a6f2c91d4e7` |
 | Python dependency check | No broken requirements |
 | Live `/health` | HTTP 200 |
@@ -31,7 +35,7 @@ Report date: 2026-12-01
 | Live frontend `/`, `/space`, `/space/orbit`, `/space/weather` | HTTP 200 |
 | Production npm audit | 0 vulnerabilities |
 | Python pip-audit | No known vulnerabilities |
-| Playwright browser acceptance | 8 desktop/mobile route checks passed |
+| Playwright browser acceptance | 20 desktop/mobile route checks passed |
 | Docker Compose syntax | Passed |
 | Docker daemon | Unavailable; image build could not execute locally |
 | Native C++20 toolchain | GCC 6.3 rejected; supported GCC/Clang/MSVC requirements enforced |
