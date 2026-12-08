@@ -51,9 +51,14 @@ multiple independent components.
 ## Solution
 
 AstroGuard combines a Python/FastAPI backend, SQLAlchemy/Alembic persistence,
-ML inference, bounded streaming abstractions, a C++20 native processing
+ML inference, bounded local streaming adapters, a C++20 native processing
 foundation and a Next.js mission-control interface. It separates verified
 backend data from unavailable or demonstration states.
+
+**Release status: not production ready.** No production authentication,
+distributed broker, TLS termination, Prometheus exporter, or deployed backup
+and restore process is provided. See the [phase audit](docs/PHASE1_10_AUDIT.md)
+and [final release report](docs/FINAL_RELEASE_REPORT.md) before deployment.
 
 ## Why AstroGuard is different
 
@@ -91,7 +96,9 @@ Next.js dashboard
 
 - SQLite is the local/research default; PostgreSQL is supported through SQLAlchemy
   configuration rather than implicitly guaranteed.
-- The streaming broker is in-process and bounded. It is not Kafka/Redpanda.
+- Streaming defaults to disabled; the memory adapter is process-local, and the
+  SQLite adapter is durable for a single active process only. Neither is a
+  distributed broker.
 - External provider failures degrade to unavailable states instead of inventing
   live measurements.
 - Next.js 15.5.29 is used for the patched dependency line.
@@ -133,6 +140,8 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[dev,database,ml]"
 .\.venv\Scripts\python.exe -m pip install -r backend\requirements-phase8.txt
 Copy-Item .env.example .env
+$env:DATABASE_URL = "sqlite:///artifacts/database/astroguard.db"
+.\.venv\Scripts\python.exe -m alembic upgrade head
 ```
 
 Frontend:
@@ -158,6 +167,8 @@ python -m pip install --upgrade pip
 python -m pip install -e ".[dev,database,ml]"
 python -m pip install -r backend/requirements-phase8.txt
 cp .env.example .env
+export DATABASE_URL=sqlite:///artifacts/database/astroguard.db
+python -m alembic upgrade head
 cd frontend
 cp .env.example .env.local
 npm install
@@ -175,6 +186,9 @@ Backend variables in `.env.example`:
 | `APP_ENV` | Development/test/production label |
 | `API_V1_PREFIX` | API prefix |
 | `CORS_ORIGINS` | Legacy CORS origin list |
+
+See [Environment Variable Reference](docs/ENVIRONMENT_VARIABLES.md) for
+database, provider, streaming and frontend configuration.
 
 Frontend:
 
@@ -211,10 +225,10 @@ Open `http://127.0.0.1:3000`.
 
 ## Docker startup
 
-Docker/Compose manifests are included for local container validation. They use
-SQLite for the backend and do not provide production PostgreSQL, TLS,
-authentication, secret management or external-provider credentials. Provision
-those services separately before deployment.
+Compose includes PostgreSQL 16 plus the backend and frontend for local
+development. It is not a production deployment: it does not provide TLS,
+authentication, a distributed broker, metrics export, alerting, or managed
+secrets. Review [Deployment Guide](docs/DEPLOYMENT_GUIDE.md) before use.
 
 ## API usage
 
@@ -287,19 +301,23 @@ npm run test:browser
 
 ## Actual test results
 
-Verified on 2026-12-01:
+Verified on 2026-12-08:
 
-- Backend: 501 tests passed.
+- Backend: 503 tests passed, including a fresh SQLite database migrated with
+  Alembic before the suite.
 - Frontend: 198 tests passed.
-- TypeScript: passed.
-- ESLint: passed.
-- Production build: passed for 14 routes.
-- `/health`: HTTP 200.
-- `/ready`: HTTP 200; database available.
-- Frontend routes `/`, `/space`, `/space/orbit`, `/space/weather`: HTTP 200.
-- Python dependency check: no broken requirements.
-- Production npm audit: zero vulnerabilities after the Next.js/PostCSS upgrade.
-- Native CTest: 1 test passed using the available MinGW compiler.
+- Frontend TypeScript and ESLint: passed.
+- Production build: passed; 14 routes generated.
+- Playwright: 20 desktop/mobile route checks passed against the built app.
+- Production npm audit: zero vulnerabilities.
+- Python pip-audit: no third-party vulnerabilities reported; the local
+  `astroguard` project itself is not a PyPI package and is excluded.
+- Latest known GitHub CI before this update failed because its fresh test
+  database had not been migrated; the workflow now migrates before testing.
+- The native CI job passed CMake configure/build and CTest on the base commit.
+- Local Docker daemon and a supported local C++20 compiler were unavailable.
+- PostgreSQL backup/restore, production TLS, authentication and monitoring were
+  not verified or implemented.
 
 ## Actual benchmarks
 
@@ -312,7 +330,8 @@ throughput or ML accuracy numbers are presented as measured benchmarks.
 - **Phase 2:** Telemetry ingestion, channel acquisition and preprocessing.
 - **Phase 3:** ML inference and model artifact foundations.
 - **Phase 4:** SQLAlchemy and Alembic database implementation.
-- **Phase 5:** Streaming contracts, runtime and bounded broker foundations.
+- **Phase 5:** Streaming contracts, runtime, memory adapter and single-process
+  SQLite durable adapter; distributed delivery remains outstanding.
 - **Phase 6:** Mission-control foundation.
 - **Phase 7:** Mission-control UI and workspaces.
 - **Phase 8:** Ground-station, tracking, weather and anomaly intelligence.
@@ -325,10 +344,11 @@ See [docs/PHASE1_10_AUDIT.md](docs/PHASE1_10_AUDIT.md).
 ## Roadmap
 
 - Production authentication and authorization.
-- Distributed streaming with durable offsets and redelivery.
-- PostgreSQL operational hardening and backups.
+- Distributed streaming with durable acknowledgements and recovery.
+- Isolated PostgreSQL backup/restore evidence and operational automation.
+- TLS termination, metrics export and actionable alerting.
 - Real provider credentials and scheduled freshness checks.
-- Browser and Playwright acceptance automation.
+- Expanded browser journeys, accessibility, tablet and visual acceptance.
 - Container and hosted-deployment manifests.
 - Independently evaluated ML benchmarks.
 
@@ -343,6 +363,13 @@ invented by this repository.
 
 See [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md). Never commit `.env`,
 private keys, local databases or provider credentials.
+
+Operational status and required controls are documented in the
+[authentication guide](docs/AUTHENTICATION_GUIDE.md),
+[streaming architecture](docs/STREAMING_ARCHITECTURE.md),
+[TLS deployment guide](docs/TLS_DEPLOYMENT_GUIDE.md),
+[monitoring guide](docs/MONITORING_AND_ALERTING.md), and
+[backup/recovery guide](docs/BACKUP_AND_RECOVERY.md).
 
 ## Contributing
 

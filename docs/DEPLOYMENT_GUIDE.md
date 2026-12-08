@@ -11,16 +11,18 @@ production URLs.
 - An external PostgreSQL database for production
 - Provider credentials stored in a secret manager
 
-## Compose
+## Local Compose
 
 ```powershell
+Copy-Item .env.example .env
+# Set POSTGRES_PASSWORD in the local, ignored .env file before starting.
 docker compose config
 docker compose up --build
 ```
 
-The compose file provides local development services only. It uses the backend
-SQLite default and does not provide PostgreSQL, TLS, authentication, backups,
-monitoring or distributed streaming.
+The compose file declares PostgreSQL 16, backend and frontend services. It is a
+local development stack, not a production topology. Docker Desktop must be
+running. Do not reuse its volume as a production database.
 
 ## Environment
 
@@ -41,6 +43,14 @@ Never place secrets in `NEXT_PUBLIC_*` variables.
 
 ## Production placement
 
-Deploy the frontend and backend behind TLS. Restrict CORS to the exact frontend
-origin, configure PostgreSQL with least-privilege credentials, and keep provider
-secrets outside source control.
+This repository does not provide production authentication, a distributed
+broker, TLS termination, metrics export, alerting, managed secrets, or verified
+PostgreSQL backup/restore automation. Do not expose the application as a
+production service until those are supplied and validated.
+
+Before any deployment, select an approved identity provider, configure exact
+HTTPS CORS origins, terminate TLS at an approved reverse proxy, store secrets
+in a secret manager, provision a separate PostgreSQL database with least
+privilege, configure backups and test recovery to a separate database, and
+define monitoring and rollback procedures. Use placeholders only until the
+operator has assigned real hostnames and certificates.

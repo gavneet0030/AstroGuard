@@ -10,9 +10,12 @@
 | `CORS_ALLOWED_ORIGINS` | Empty/localhost | No | Preferred CORS allow-list |
 | `CORS_ORIGINS` | Empty | No | Legacy CORS compatibility |
 | `DATABASE_URL` | SQLite local default | Yes if remote | SQLAlchemy database URL |
+| `POSTGRES_PASSWORD` | Not set | Yes | Compose-only local PostgreSQL password; replace the example value and never reuse it in production |
 | `NASA_API_KEY` | Empty | Yes | Optional provider credential |
 | `NOAA_API_KEY` | Empty | Yes | Optional provider credential |
-| `JWT_SECRET` | Empty | Yes | Reserved authentication secret |
+| `JWT_SECRET_KEY` | Empty | Yes | Reserved configuration; no authentication token/session implementation currently uses it |
+| `ASTROGUARD_STREAMING_ENABLED` | `false` | No | Enable the configured local streaming runtime |
+| `ASTROGUARD_STREAMING_TRANSPORT` | `memory` | No | Current choices include `memory`, `sqlite`, and an unavailable Kafka adapter stub |
 
 Use a secret manager for production. Never commit real values.
 

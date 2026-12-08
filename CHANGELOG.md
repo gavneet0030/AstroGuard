@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-08
+
+- Fixed GitHub Actions backend test setup to migrate its clean SQLite database
+  before readiness tests.
+- Re-ran all 503 backend tests against a freshly migrated isolated database,
+  plus 198 frontend tests and TypeScript checking.
+- Audited release blockers and clarified that authentication, distributed
+  streaming, PostgreSQL backup/restore, TLS termination and metrics/alerting
+  are not production-complete.
+- Added operator guides for authentication, streaming, TLS, monitoring and
+  recovery with explicit implementation boundaries.
+
 ## 2026-12-01
 
 - Verified the Phase 1-10 implementation and live health/integration routes.

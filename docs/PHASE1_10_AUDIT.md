@@ -1,80 +1,67 @@
-# AstroGuard Phase 1-10 Audit
+# AstroGuard Phase 1–10 Audit
 
-Audit date: 2026-12-01
-
-Repository: `gavneet0030/AstroGuard`
-
+Audit date: 2026-12-08
 Branch: `phase-7-mission-control-release`
-Verified commit: `8e979cc15c0e465e9bd936a45ae698aaa207a86a`
-
-Status terms: NOT STARTED, DISCOVERY COMPLETE, PARTIALLY IMPLEMENTED,
-IMPLEMENTED, TESTING, VERIFIED, BLOCKED.
+Audited base commit: `e11ea22138bfe94336bcf9441b0d704497e78656`
 
 ## Executive result
 
-The implemented platform is a research prototype, not an operational spacecraft
-system. Phases 1-8 are implemented, with Phase 8 and database work directly
-verified. Phase 9's historical contract is unavailable, so it is
-DISCOVERY COMPLETE rather than inferentially VERIFIED. Phase 10 stabilization
-work is implemented and executable, but remains partly evidence-dependent.
+AstroGuard remains a research prototype and is **NOT READY** for production.
+This audit distinguishes code that exists from controls that have actually
+been verified. The backend and frontend test suites pass locally. The latest
+GitHub CI run on the audited base commit failed two readiness tests because CI
+did not migrate its fresh SQLite database before running tests. The workflow
+now migrates first; that correction passes the full local backend suite on a
+fresh database, but a post-change remote CI run is still required.
 
-| Phase | Original objective evidence | Actual implementation | Tests and integration | Known gaps | Status |
-|---|---|---|---|---|---|
-| 1 Foundation | Python/FastAPI, native C++20, secure configuration and runtime foundations documented by phase 1 docs and code. | FastAPI application, secure settings, native CMake/C++ sources and tests, health metadata and safety disclaimers. | Backend suite passed 502 tests; frontend browser and unit checks passed. | Supported local C++20 compiler unavailable; GCC 6.3 is rejected explicitly. | PARTIAL |
-| 2 Telemetry | Ingest SMAP/MSL telemetry, multi-channel data and temporal features. | Source connectors, dataset registry, channel acquisition, preprocessing and temporal feature modules under `mission_sources` and `mission_data`. | Phase 2-focused backend tests passed within the full 501-test suite. | External provider and dataset availability remain operational boundaries. | VERIFIED |
-| 3 ML engine | Anomaly detection, model training/inference and artifact registry foundations. | ML inference routes, isolation/random-forest implementations, manifests and model artifacts. | ML tests passed; `/api/v1/ml/status` reported available models. | Performance claims are not validated against an independent operational benchmark. | VERIFIED |
-| 4 Database | SQLAlchemy and Alembic persistence with model/schema consistency. | Models, migrations, database router and health endpoint. Current head is `8a6f2c91d4e7`. | Migration upgrade/downgrade tests pass in the 501-test suite and database `/ready` is live. | PostgreSQL is supported by configuration, but no external PostgreSQL instance was provisioned. | VERIFIED |
-| 5 Streaming reliability | Versioned contracts and producer/consumer/runtime/broker foundations. | Contracts, topics, producer, consumer, in-memory durable broker, runtime and Phase 5 reliability tests. | 501 backend tests passed. | Distributed broker persistence, replication and durable redelivery are not implemented. | IMPLEMENTED |
-| 6 Mission-control foundation | Next.js mission-control interface and route shell. | Shared application shell, dashboard routes, navigation, mission workspaces and responsive styles. | 198 frontend tests passed and all route builds returned 200 locally. | Authentication is intentionally not operational. | VERIFIED |
-| 7 Mission-control UI | Professional dashboard, workspaces, honest unavailable states and contract clients. | Mission control, telemetry, anomalies, models, investigations, settings, command palette and status normalization. | 198 frontend tests passed; TypeScript, ESLint and Next build passed. | Some mission screens remain pending integrations rather than live product telemetry. | VERIFIED |
-| 8 Space intelligence | Ground stations, orbit/tracking, weather and anomaly/correlation workflows. | Ground-station, tracking, orbital pass, weather, correlation and anomaly intelligence modules and routes. | Phase 8 backend tests passed as part of 501 tests; frontend space routes built successfully. | External TLE/NOAA provider availability depends on network and credentials; no live external provider credentials were asserted. | VERIFIED |
-| 9 Integration | No complete historical Phase 9 specification is available. The preflight/discovery reports contain inventory evidence only. | Unified API configuration, health/readiness/database status, space API integration and explicit unavailable states were implemented. | Config, health and frontend contract tests pass; live `/health`, `/ready` and database-health routes returned 200. | Historical requirements remain unavailable; 3D live telemetry is not claimed. | DISCOVERY COMPLETE |
-| 10 Stabilization | No separate historical specification was found. The plan documents stabilization priorities. | CI, health checks, README safety boundaries, accessibility/reduced-motion styling, build/test scripts and deployment limitations are present. | 501 backend tests, 198 frontend tests, typecheck, lint and production build passed locally. | Release publication and GitHub presentation require final review; external deployment remains credential-dependent. | VERIFIED |
+Authentication, authorization, a distributed broker, verified PostgreSQL
+backup/restore, TLS termination, Prometheus-compatible metrics, production
+alerts, and deployment/recovery evidence remain outstanding.
 
-## Evidence by area
+| Phase | Recovered scope/evidence | Implementation and verification | Gaps | Status |
+|---|---|---|---|---|
+| 1 – Foundation | Python/FastAPI, configuration, startup, native build and repository setup appear in phase docs, source and CI. | FastAPI/settings, Alembic migrations, Compose definitions and a native CMake target exist. Fresh migrated SQLite run: 503 backend tests pass. CI now runs Alembic before backend tests. | Require a green post-change remote CI run. Local GCC is 6.3 and is rejected; fresh Compose startup could not be exercised because Docker is unavailable. | PARTIAL |
+| 2 – Core systems/security | Current task explicitly requires production authentication, sessions, protected APIs, roles and authorization. Existing phase documentation also covers telemetry acquisition. | Telemetry, API and database features exist. Frontend tests confirm the login page does not claim operational authentication. | No production login/logout, session issuance/revocation/expiry, route authorization, role enforcement or CSRF protection. No identity provider configured. | NOT IMPLEMENTED |
+| 3 – Platform features | Repository docs and modules cover ML inference, models, experiments and persisted results. | ML routes, model artifacts and database models exist; included in the passing backend suite. | No independent operational ML performance benchmark is claimed. | IMPLEMENTED |
+| 4 – Database | Alembic migrations, SQLAlchemy persistence, database health and readiness are present. | Fresh SQLite migration and the complete backend suite pass. Historical project evidence reports PostgreSQL 16 isolated migration/integration tests; they were not rerun in this environment. | No current isolated PostgreSQL backup/restore, recovery drill, production retention or monitoring evidence. Docker/PostgreSQL runtime unavailable locally. | PARTIAL |
+| 5 – Reliability/streaming | Versioned event contracts, producer/consumer, retry abstractions and broker interfaces are documented in phase 5 materials. | Memory and durable SQLite transports exist. SQLite tests cover persist-before-return, ACK, reopen/redelivery, ordering, queue-resident duplicate suppression and capacity. | No Redis/RabbitMQ/Kafka adapter or distributed Compose service. SQLite supports one active process per file, has no replication and cannot guarantee exactly-once side effects. | PARTIAL |
+| 6 – Advanced/native systems | C++20 target and compiler-version guards are present in `native/CMakeLists.txt`. | Latest known GitHub CI on the audited base commit passed native configure, build and CTest on Ubuntu. | Local GCC 6.3 is unsupported; native test was not rerun locally. | IMPLEMENTED |
+| 7 – Mission control | Next.js routes and responsive dashboard/workspaces are present. | Fresh frontend tests: 198 passed; TypeScript passed. Historical project evidence reports 20 desktop/mobile browser route checks. | Browser checks were not rerun today and do not provide full journeys, tablet, accessibility, visual regression or authenticated-flow coverage. | PARTIAL |
+| 8 – Space intelligence | Provider, tracking, space-weather and anomaly docs/modules exist. | Provider/tracking implementations and validation tests are part of the backend suite. Historical project evidence reports 5,000 CelesTrak TLEs and 62 NOAA Kp records. | Live provider checks were not repeated today. Freshness/timeout behavior should be reverified against current external service behavior. | IMPLEMENTED |
+| 9 – Integration/stabilization | Health, readiness and integration code exists; the complete original historical phase contract is not established by available repository evidence. | `/health`, `/ready`, database health, CORS configuration and response headers exist. Readiness is tested after CI database migration. | No production TLS, identity, metrics export, broker health or provider monitoring. Historical phase scope remains unknown. | PARTIAL |
+| 10 – Release/operations | Deployment, security and operations plans exist in repository docs. | Container definitions, CI, security headers and operator documentation exist. | No production authentication, TLS/certificate lifecycle, alerting, managed secret deployment, verified PostgreSQL recovery or production rollback exercise. | PARTIAL |
 
-### Backend modules
+## Fresh verification in this audit
 
-- Application: `backend/astroguard_api/main.py`
-- Configuration: `backend/astroguard_api/settings.py`
-- Database: `backend/astroguard_api/database`
-- ML: `backend/astroguard_api/ml_engine`
-- Streaming: `backend/astroguard_api/streaming`
-- Space intelligence: `backend/astroguard_api/space_intelligence`
+- Backend: **503 passed** using a new isolated SQLite file after
+  `python -m alembic upgrade head`.
+- Frontend: **198 passed**.
+- Frontend TypeScript and ESLint: passed; production build generated 14 routes.
+- Playwright: **20 desktop/mobile route checks passed** against the built app.
+- npm audit: zero production dependency vulnerabilities. pip-audit reported no
+  third-party vulnerabilities; it cannot audit the local `astroguard` project
+  package because that package is not published to PyPI.
+- CI investigation: the audited base commit's backend job failed 2 readiness
+  tests; native, frontend and security jobs passed.
+- CI correction: database migration step added before backend tests and
+  locally verified with the complete suite against a fresh database; the
+  pushed commit's workflow result must be checked before release acceptance.
+- Native: local GCC 6.3 is rejected by the configured GCC 10+ guard.
+- Docker: unavailable because the Docker Desktop Linux engine pipe was absent.
+- PostgreSQL backup/restore and live provider checks were not rerun in this
+  audit. The 20-route browser run is not a full journey/accessibility suite.
 
-### Frontend modules
+## Operational boundaries
 
-- Dashboard shell and routes: `frontend/app`, `frontend/components`
-- API clients: `frontend/lib/api`, `frontend/hooks`
-- Orbit and weather workspaces: `frontend/components/astroguard`
-- Static acceptance tests: `frontend/tests`
+- `/health` is liveness; `/ready` checks database readiness only.
+- Streaming is disabled by default; memory is volatile and SQLite is
+  single-process durable storage. There is no distributed delivery guarantee.
+- The login route is UI-only; APIs do not enforce user identities or roles.
+- No `/metrics` exporter, production alert rules, TLS proxy or certificate
+  renewal process is configured.
+- The Compose manifest is for local development and must not be used as a
+  production recovery or deployment plan.
 
-### API contracts
-
-- Verified live: `/`, `/health`, `/ready`, `/api/v1/system/info`,
-  `/api/v1/system/database/health`, `/api/v1/ml/status`.
-- Database-backed telemetry and ML contracts exist under `/api/v1`.
-- Space contracts exist under `/api/v1/space`, including tracking, ground
-  stations, weather, correlation and anomaly routes.
-
-### Database
-
-- Alembic heads: `8a6f2c91d4e7`
-- Migration tests passed, including upgrade/downgrade/upgrade coverage.
-- SQLite is the tested local development database; PostgreSQL configuration
-  is supported but was not externally provisioned.
-
-### Documentation evidence
-
-- Phase 1-3 documents under `docs/`
-- Database and streaming phase documents under `docs/`
-- Space intelligence documents under `docs/ASTROGUARD_PHASE8.md` and
-  `docs/PHASE8_*.md`
-- Phase 9 and 10 plans under `docs/PHASE9_IMPLEMENTATION_PLAN.md` and
-  `docs/PHASE10_IMPLEMENTATION_PLAN.md`
-
-## Overall completion
-
-The repository is implementation-complete for the verified evidence and ready
-for continued research use, subject to the documented external-provider,
-PostgreSQL, distributed-streaming, authentication and deployment limitations.
+See [PHASE_ACCEPTANCE_MATRIX.md](PHASE_ACCEPTANCE_MATRIX.md) and
+[FINAL_RELEASE_REPORT.md](FINAL_RELEASE_REPORT.md) for phase statuses, evidence
+and release gates.
