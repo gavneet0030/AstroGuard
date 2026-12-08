@@ -6,6 +6,8 @@
   before readiness tests.
 - Re-ran all 503 backend tests against a freshly migrated isolated database,
   plus 198 frontend tests and TypeScript checking.
+- Verified GitHub Actions run 48073943492 passed backend, frontend, native
+  CMake/CTest and security jobs on the published commit.
 - Audited release blockers and clarified that authentication, distributed
   streaming, PostgreSQL backup/restore, TLS termination and metrics/alerting
   are not production-complete.

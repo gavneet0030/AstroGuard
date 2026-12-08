@@ -312,9 +312,8 @@ Verified on 2026-12-08:
 - Production npm audit: zero vulnerabilities.
 - Python pip-audit: no third-party vulnerabilities reported; the local
   `astroguard` project itself is not a PyPI package and is excluded.
-- Latest known GitHub CI before this update failed because its fresh test
-  database had not been migrated; the workflow now migrates before testing.
-- The native CI job passed CMake configure/build and CTest on the base commit.
+- GitHub Actions run 48073943492 passed backend, frontend, native and security
+  jobs on commit `61b6fc7`.
 - Local Docker daemon and a supported local C++20 compiler were unavailable.
 - PostgreSQL backup/restore, production TLS, authentication and monitoring were
   not verified or implemented.
