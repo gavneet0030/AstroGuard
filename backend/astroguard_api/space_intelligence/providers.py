@@ -4,11 +4,15 @@ import time
 import urllib.request
 from typing import Any
 from .config import (
-    CELESTRAK_URL, NOAA_KP_URL, HTTP_TIMEOUT,
+    CELESTRAK_URL, CELESTRAK_STATIONS_URL, NOAA_KP_URL, HTTP_TIMEOUT,
     CATALOG_TTL_SECONDS, MAX_CATALOG_RECORDS, USER_AGENT
 )
 
-_catalog_cache: dict[str, Any] = {"fetched_at": 0.0, "records": []}
+_catalog_cache: dict[str, Any] = {
+    "fetched_at": 0.0,
+    "records": [],
+    "source": "CelesTrak",
+}
 
 def _fetch_text(url: str) -> str:
     request = urllib.request.Request(
@@ -63,18 +67,45 @@ def get_satellite_catalog(force_refresh: bool = False) -> dict:
     ):
         return {
             "records": _catalog_cache["records"],
-            "source": "CelesTrak",
+            "source": _catalog_cache["source"],
             "cached": True,
             "fetched_at": _catalog_cache["fetched_at"],
         }
-    text = _fetch_text(CELESTRAK_URL)
-    records = parse_tle_catalog(text)
+
+    active_error: RuntimeError | None = None
+    try:
+        records = parse_tle_catalog(_fetch_text(CELESTRAK_URL))
+    except RuntimeError as exc:
+        active_error = exc
+        records = []
+
+    source = "CelesTrak"
     if not records:
-        raise RuntimeError("CelesTrak response contained no valid TLE records")
-    _catalog_cache.update({"fetched_at": now, "records": records})
+        if active_error is None:
+            active_error = RuntimeError(
+                "CelesTrak active response contained no valid TLE records"
+            )
+        try:
+            records = parse_tle_catalog(_fetch_text(CELESTRAK_STATIONS_URL))
+        except RuntimeError as fallback_error:
+            raise RuntimeError(
+                "CelesTrak active catalogue failed and the stations fallback "
+                f"also failed: {fallback_error}"
+            ) from active_error
+        if not records:
+            raise RuntimeError(
+                "CelesTrak active catalogue and stations fallback contained "
+                "no valid TLE records"
+            ) from active_error
+        source = "CelesTrak stations fallback"
+        records = [dict(record, source=source) for record in records]
+
+    _catalog_cache.update(
+        {"fetched_at": now, "records": records, "source": source}
+    )
     return {
         "records": records,
-        "source": "CelesTrak",
+        "source": source,
         "cached": False,
         "fetched_at": now,
     }

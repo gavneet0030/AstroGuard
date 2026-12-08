@@ -566,10 +566,10 @@ export default function SpaceOrbitWorkspace() {
     try {
       const [trackResult, stateResult] = await Promise.all([
         requestJson<GroundTrackResponse>(
-          `/${noradId}/ground-track?duration_minutes=${durationMinutes}&step_seconds=${stepSeconds}`,
+          `/tracking/${noradId}/ground-track?duration_minutes=${durationMinutes}&step_seconds=${stepSeconds}`,
         ),
         requestJson<TrackingState>(
-          `/${noradId}/state`,
+          `/tracking/${noradId}/state`,
         ),
       ]);
 

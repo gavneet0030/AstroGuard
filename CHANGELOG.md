@@ -13,6 +13,9 @@
   are not production-complete.
 - Added operator guides for authentication, streaming, TLS, monitoring and
   recovery with explicit implementation boundaries.
+- Fixed the live orbit catalogue envelope and API paths, added a transparent
+  CelesTrak stations fallback, corrected NOAA alert ordering, and added a
+  demo startup guide with timestamped fallback captures.
 
 ## 2026-12-01
 

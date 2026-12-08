@@ -59,6 +59,8 @@ backend data from unavailable or demonstration states.
 distributed broker, TLS termination, Prometheus exporter, or deployed backup
 and restore process is provided. See the [phase audit](docs/PHASE1_10_AUDIT.md)
 and [final release report](docs/FINAL_RELEASE_REPORT.md) before deployment.
+For local presentation setup and verified provider limitations, see the
+[demo guide](docs/DEMO_GUIDE.md).
 
 ## Why AstroGuard is different
 

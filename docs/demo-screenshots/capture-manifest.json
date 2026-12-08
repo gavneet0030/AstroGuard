@@ -1,0 +1,26 @@
+{
+  "captured_at": "2026-12-08T15:57:33.748Z",
+  "frontend_url": "http://127.0.0.1:3000",
+  "celestrak_tracking": {
+    "catalogue_records_in_response": 12,
+    "catalogue_source": "CelesTrak stations fallback",
+    "norad_id": 25544,
+    "ground_track_points": 91
+  },
+  "noaa_space_weather": {
+    "status": "partial",
+    "source": "NOAA Space Weather Prediction Center",
+    "kp_value": 1.67,
+    "kp_observation_time": "2026-12-08T12:00:00",
+    "unavailable_feeds": [
+      "plasma",
+      "mag"
+    ]
+  },
+  "screenshots": [
+    "mission-control.png",
+    "orbit-iss.png",
+    "space-weather-noaa.png"
+  ],
+  "note": "Archived fallback captures. They do not represent current live data."
+}

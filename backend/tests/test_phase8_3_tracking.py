@@ -234,6 +234,20 @@ def test_catalog_record_extraction_supports_wrapped_list():
     assert records[0]["name"] == "VANGUARD 1"
 
 
+def test_tracking_catalog_accepts_provider_records_envelope(monkeypatch):
+    monkeypatch.setattr(
+        tracking,
+        "get_satellite_catalog",
+        lambda: {"records": [VANGUARD_TLE]},
+    )
+
+    result = tracking.tracking_catalog(limit=1)
+
+    assert result.count == 1
+    assert result.items[0].norad_id == 5
+    assert result.items[0].name == "VANGUARD 1"
+
+
 def test_catalog_record_extraction_handles_none():
     assert tracking._extract_catalog_records(None) == []
 
@@ -311,6 +325,18 @@ def test_sgp4_propagation_returns_valid_state():
     assert state["altitude_km"] > 0.0
     assert state["sgp4_error"] == 0
     assert state["position_teme_km"]["x"] != 0.0
+
+
+def test_sgp4_propagation_preserves_catalog_source():
+    timestamp = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    record = {
+        **VANGUARD_TLE,
+        "source": "CelesTrak stations fallback",
+    }
+
+    state = tracking._propagate(record, 5, timestamp)
+
+    assert state["source"] == "CelesTrak stations fallback TLE + SGP4"
 
 
 def test_sgp4_propagation_uses_aware_utc_timestamp():

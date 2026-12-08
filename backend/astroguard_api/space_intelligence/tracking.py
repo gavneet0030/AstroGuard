@@ -330,7 +330,7 @@ def _extract_catalog_records(raw: Any) -> list[dict[str, Any]]:
         return []
 
     if isinstance(raw, dict):
-        for key in ("items", "satellites", "data", "results"):
+        for key in ("items", "records", "satellites", "data", "results"):
             if isinstance(raw.get(key), list):
                 raw = raw[key]
                 break
@@ -524,7 +524,7 @@ def _propagate(
             "y": velocity_ecef[1],
             "z": velocity_ecef[2],
         },
-        "source": "CelesTrak TLE + SGP4",
+        "source": f"{record.get('source') or 'CelesTrak'} TLE + SGP4",
         "tle_epoch": _tle_epoch(line1),
         "sgp4_error": error_code,
     }

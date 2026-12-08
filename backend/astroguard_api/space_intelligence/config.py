@@ -5,6 +5,9 @@ CELESTRAK_URL = os.getenv(
     "ASTROGUARD_CELESTRAK_URL",
     "https://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=tle",
 )
+CELESTRAK_STATIONS_URL = (
+    "https://celestrak.org/NORAD/elements/gp.php?GROUP=stations&FORMAT=tle"
+)
 NOAA_KP_URL = os.getenv(
     "ASTROGUARD_NOAA_KP_URL",
     "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json",

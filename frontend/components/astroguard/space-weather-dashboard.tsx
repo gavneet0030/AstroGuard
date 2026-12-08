@@ -184,15 +184,25 @@ function AlertList({
 }: {
   product: WeatherProduct | undefined;
 }) {
-  const records = useMemo(
-    () => getProductRecords(product).slice(-8).reverse(),
-    [product],
-  );
+  const records = useMemo(() => {
+    return getProductRecords(product)
+      .sort((left, right) => {
+        const leftTime = Date.parse(safeText(left.issue_datetime, ""));
+        const rightTime = Date.parse(safeText(right.issue_datetime, ""));
+
+        if (!Number.isFinite(leftTime)) {
+          return Number.isFinite(rightTime) ? 1 : 0;
+        }
+        if (!Number.isFinite(rightTime)) return -1;
+        return rightTime - leftTime;
+      })
+      .slice(0, 8);
+  }, [product]);
 
   if (records.length === 0) {
     return (
       <div className={styles.emptyState}>
-        No recent alert records are available from this feed.
+        No alert records were returned by the latest NOAA feed response.
       </div>
     );
   }
@@ -452,7 +462,7 @@ export default function SpaceWeatherDashboard() {
                     detail="Latest plasma observation"
                   />
                   <MetricCard
-                    label="Recent alert records"
+                    label="Returned NOAA alert records"
                     value={String(alertCount)}
                     detail="Records in the returned NOAA alert feed"
                   />
@@ -482,7 +492,7 @@ export default function SpaceWeatherDashboard() {
               <SectionHeader
                 eyebrow="04 / SPACE-WEATHER BULLETINS"
                 title="NOAA alerts"
-                description="Recent alert and bulletin messages returned by the provider."
+                description="Returned messages are ordered by issue time. Check timestamps before treating one as current."
               />
               <AlertList product={data.products?.alerts} />
             </section>
